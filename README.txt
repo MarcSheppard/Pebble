@@ -91,7 +91,7 @@ Running the Project
 
 Clone the repository:
 
-git clone https://github.com/YOUR-USERNAME/pebble.git
+git clone https://github.com/MarcSheppard/pebble.git
 cd pebble
 
 Run the automated tests:
