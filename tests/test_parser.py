@@ -1,0 +1,237 @@
+import unittest
+
+from pebble.lexer import Lexer
+from pebble.parser import *
+
+
+class TestParser(unittest.TestCase):
+    def parse_expression(self, source):
+        tokens = Lexer(source).tokenize()
+        parser = Parser(tokens)
+        return parser.parse_expression()
+
+    def parse(self, source):
+        tokens = Lexer(source).tokenize()
+        parser = Parser(tokens)
+        return parser.parse()
+
+    def test_number_expression(self):
+        result = self.parse_expression("42")
+
+        expected = NumberExpression(42.0)
+
+        self.assertEqual(expected, result)
+
+    def test_string_expression(self):
+        result = self.parse_expression('"Hello world"')
+
+        expected = StringExpression("Hello world")
+
+        self.assertEqual(expected, result)
+
+    def test_addition(self):
+        result = self.parse_expression("2 + 3")
+
+        expected = BinaryExpression(
+            NumberExpression(2.0),
+            NumberExpression(3.0),
+            OperatorType.ADDITION
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_multiplication(self):
+        result = self.parse_expression("1.3 * 2")
+
+        expected = BinaryExpression(
+            NumberExpression(1.3),
+            NumberExpression(2),
+            OperatorType.MULTIPLICATION
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_division(self):
+        result = self.parse_expression("3.1 / 2.2")
+
+        expected = BinaryExpression(
+            NumberExpression(3.1),
+            NumberExpression(2.2),
+            OperatorType.DIVISION
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_factor(self):
+        result = self.parse_expression("1.3 * 2 / 3")
+
+        expected = BinaryExpression(
+            BinaryExpression(
+                NumberExpression(1.3),
+                NumberExpression(2),
+                OperatorType.MULTIPLICATION),
+            NumberExpression(3),
+            OperatorType.DIVISION
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_factorB(self):
+        result = self.parse_expression("1.3 / 2 * 3")
+
+        expected = BinaryExpression(
+            BinaryExpression(
+                NumberExpression(1.3),
+                NumberExpression(2),
+                OperatorType.DIVISION),
+            NumberExpression(3),
+            OperatorType.MULTIPLICATION
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_subtraction(self):
+        result = self.parse_expression("3.1 - 2.2")
+
+        expected = BinaryExpression(
+            NumberExpression(3.1),
+            NumberExpression(2.2),
+            OperatorType.SUBTRACTION
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_greater_than(self):
+        result = self.parse_expression("3.1 > 2.2")
+
+        expected = BinaryExpression(
+            NumberExpression(3.1),
+            NumberExpression(2.2),
+            OperatorType.BIGGER_THAN
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_greater_than_or_equal(self):
+        result = self.parse_expression("3.1 >= 2.2")
+
+        expected = BinaryExpression(
+            NumberExpression(3.1),
+            NumberExpression(2.2),
+            OperatorType.BIGGER_THAN_OR_EQUAL
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_smaller_than(self):
+        result = self.parse_expression("3.1 < 2.2")
+
+        expected = BinaryExpression(
+            NumberExpression(3.1),
+            NumberExpression(2.2),
+            OperatorType.SMALLER_THAN
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_smaller_than_or_equal(self):
+        result = self.parse_expression("3.1 <= 2.2")
+
+        expected = BinaryExpression(
+            NumberExpression(3.1),
+            NumberExpression(2.2),
+            OperatorType.SMALLER_THAN_OR_EQUAL
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_equal(self):
+        result = self.parse_expression("3.1 == 2.2")
+
+        expected = BinaryExpression(
+            NumberExpression(3.1),
+            NumberExpression(2.2),
+            OperatorType.EQUAL
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_not_equal(self):
+        result = self.parse_expression("3.1 != 2.2")
+
+        expected = BinaryExpression(
+            NumberExpression(3.1),
+            NumberExpression(2.2),
+            OperatorType.NOT_EQUAL
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_complex_expression(self):
+        result = self.parse_expression("3 * 2 + 1 / 3 - 2.2 < 1 + 0.01")
+
+        expected = BinaryExpression(
+            BinaryExpression(
+                BinaryExpression(
+                    BinaryExpression(
+                        NumberExpression(3),
+                        NumberExpression(2),
+                        OperatorType.MULTIPLICATION
+                    ),
+                    BinaryExpression(
+                        NumberExpression(1),
+                        NumberExpression(3),
+                        OperatorType.DIVISION
+                    ),
+                    OperatorType.ADDITION
+                ),
+                NumberExpression(2.2),
+                OperatorType.SUBTRACTION
+            ),
+            BinaryExpression(
+                NumberExpression(1),
+                NumberExpression(0.01),
+                OperatorType.ADDITION
+            ),
+            OperatorType.SMALLER_THAN
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_redundant_brackets(self):
+        result = self.parse_expression("((3.1)) != 2.2")
+
+        expected = BinaryExpression(
+            NumberExpression(3.1),
+            NumberExpression(2.2),
+            OperatorType.NOT_EQUAL
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_brackets(self):
+        result = self.parse_expression("(3 + 2) * 2")
+
+        expected = BinaryExpression(
+            BinaryExpression(
+                NumberExpression(3),
+                NumberExpression(2),
+                OperatorType.ADDITION
+            ),
+            NumberExpression(2),
+            OperatorType.MULTIPLICATION
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_unclosed_brackets(self):
+        with self.assertRaises(PebbleSyntaxError):
+            result = self.parse_expression("(23 + 2 * 2")
+
+    def test_unclosed_bracketsB(self):
+        with self.assertRaises(PebbleSyntaxError):
+            result = self.parse_expression("(23 + 2 >= (2 * 9.5)")
+
+    def test_unexpected_closed_bracketsB(self):
+        with self.assertRaises(PebbleSyntaxError):
+            result = self.parse("23 + 2) >= 2 * 9.5")

@@ -1,0 +1,172 @@
+from dataclasses import dataclass
+from enum import Enum, auto
+from pebble.tokens import *
+from pebble.pebble_error import PebbleSyntaxError
+
+
+class OperatorType(Enum):
+    ADDITION = auto()
+    SUBTRACTION = auto()
+    MULTIPLICATION = auto()
+    DIVISION = auto()
+    EQUAL = auto()
+    NOT_EQUAL = auto()
+    BIGGER_THAN = auto()
+    BIGGER_THAN_OR_EQUAL = auto()
+    SMALLER_THAN = auto()
+    SMALLER_THAN_OR_EQUAL = auto()
+    NOT = auto()
+    OR_COMPARISON = auto()
+    AND_COMPARISON = auto()
+    XOR_COMPARISON = auto()
+
+
+class ASTNode:
+    pass
+
+
+class Expression(ASTNode):
+    pass
+
+
+class Statement(ASTNode):
+    pass
+
+
+@dataclass
+class NumberExpression(Expression):
+    number: float
+
+
+@dataclass
+class StringExpression(Expression):
+    string: str
+
+
+@dataclass
+class VariableExpression(Expression):
+    name: str
+
+
+@dataclass
+class UnaryExpression(Expression):
+    expression: ASTNode
+    operator: OperatorType
+
+
+@dataclass
+class BinaryExpression(Expression):
+    left_expression: ASTNode
+    right_expression: ASTNode
+    operator: OperatorType
+
+
+@dataclass
+class AssignmentStatement(Statement):
+    name: str
+    expression: Expression
+
+
+@dataclass
+class PrintStatement(Statement):
+    expression: Expression
+
+
+@dataclass
+class Program(Statement):
+    statements: list[Statement]
+
+
+class Parser:
+    def __init__(self, tokens):
+        self.tokens = tokens
+        self.token_index = 0
+
+    def get_current_token(self):
+        return self.tokens[self.token_index]
+
+    def advance(self):
+        char = self.get_current_token()
+        self.token_index += 1
+        return char
+
+    def check(self, *expected_types):
+        return self.get_current_token().type in expected_types
+
+    def expect(self, *expected_types):
+        token = self.get_current_token()
+        if token.type not in expected_types:
+            raise PebbleSyntaxError(
+                f"Unexpected token {token.value} at line {token.line}, column {token.column}. Expected token of type {expected_types}")
+        return self.advance()
+
+    def parse(self):
+        expression = self.parse_expression()
+        self.expect(TokenType.END_OF_LINE, TokenType.EOF)
+        return expression
+
+    def parse_primary(self):
+        token = self.expect(TokenType.LEFT_BRACKET, TokenType.NUMBER, TokenType.STRING)
+        if token.type == TokenType.LEFT_BRACKET:
+            expression = self.parse_expression()
+            self.expect(TokenType.RIGHT_BRACKET)
+            return expression
+        elif token.type == TokenType.NUMBER:
+            return NumberExpression(float(token.value))
+        else:
+            return StringExpression(token.value)
+
+    def parse_factor(self):
+        expression = self.parse_primary()  # get left and starting operand
+        while self.check(TokenType.MULTIPLICATION, TokenType.DIVISION):
+            operator_token = self.advance()
+            right_operand = self.parse_primary()
+            operator = OperatorType.MULTIPLICATION if operator_token.type == TokenType.MULTIPLICATION else OperatorType.DIVISION
+            expression = BinaryExpression(expression, right_operand, operator)
+        return expression
+
+    def parse_term(self):
+        expression = self.parse_factor()  # get left and starting factor expression
+        while self.check(TokenType.ADDITION, TokenType.SUBTRACTION):
+            operator_token = self.advance()
+            right_operand = self.parse_factor()
+            operator = OperatorType.ADDITION if operator_token.type == TokenType.ADDITION else OperatorType.SUBTRACTION
+            expression = BinaryExpression(expression, right_operand, operator)
+        return expression
+
+    def parse_expression(self):
+        expression = self.parse_term()  # get left and starting term expression
+        while self.check(TokenType.SMALLER_THAN, TokenType.SMALLER_THAN_OR_EQUAL, TokenType.GREATER_THAN,
+                         TokenType.GREATER_THAN_OR_EQUAL, TokenType.EQUAL, TokenType.NOT_EQUAL):
+            operator_token = self.advance()
+            right_operand = self.parse_term()
+            operator = None
+            if operator_token.type == TokenType.SMALLER_THAN:
+                operator = OperatorType.SMALLER_THAN
+            elif operator_token.type == TokenType.SMALLER_THAN_OR_EQUAL:
+                operator = OperatorType.SMALLER_THAN_OR_EQUAL
+            elif operator_token.type == TokenType.GREATER_THAN:
+                operator = OperatorType.BIGGER_THAN
+            elif operator_token.type == TokenType.GREATER_THAN_OR_EQUAL:
+                operator = OperatorType.BIGGER_THAN_OR_EQUAL
+            elif operator_token.type == TokenType.EQUAL:
+                operator = OperatorType.EQUAL
+            else:
+                operator = OperatorType.NOT_EQUAL
+            expression = BinaryExpression(expression, right_operand, operator)
+        return expression
+
+    def parse_statements(self):
+        pass
+
+    def parse_statement(self):
+        pass
+
+    def parse_assignment(self):
+        variable_token = self.expect(TokenType.IDENTIFIER)
+        self.expect(TokenType.SET_EQUAL)
+        assignment_expression = self.parse_expression()
+        return AssignmentStatement(variable_token.name, assignment_expression)
+
+    def parse_print(self):
+        pass
