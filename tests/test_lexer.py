@@ -34,6 +34,30 @@ class TestPebbleLexer(unittest.TestCase):
         tokens = lexer.tokenize()
         self.assertEqual(EXPECTED_TOKENS, tokens)
 
+    def test_tokenise_valid_negative_number(self):
+        TEST_PROGRAM = 'Number x = -3.32;'
+        EXPECTED_TOKENS = [Token(TokenType.TYPE_NUMBER, "", 1, 1),
+                           Token(TokenType.IDENTIFIER, "x", 1, 8),
+                           Token(TokenType.SET_EQUAL, "", 1, 10),
+                           Token(TokenType.NUMBER, "-3.32", 1, 12),
+                           Token(TokenType.END_OF_LINE, "", 1, 17),
+                           Token(TokenType.EOF, "", 1, 18)]
+        lexer = Lexer(TEST_PROGRAM)
+        tokens = lexer.tokenize()
+        self.assertEqual(EXPECTED_TOKENS, tokens)
+
+    def test_tokenise_valid_negative_numberB(self):
+        TEST_PROGRAM = 'Number x = -92;'
+        EXPECTED_TOKENS = [Token(TokenType.TYPE_NUMBER, "", 1, 1),
+                           Token(TokenType.IDENTIFIER, "x", 1, 8),
+                           Token(TokenType.SET_EQUAL, "", 1, 10),
+                           Token(TokenType.NUMBER, "-92", 1, 12),
+                           Token(TokenType.END_OF_LINE, "", 1, 15),
+                           Token(TokenType.EOF, "", 1, 16)]
+        lexer = Lexer(TEST_PROGRAM)
+        tokens = lexer.tokenize()
+        self.assertEqual(EXPECTED_TOKENS, tokens)
+
     def test_tokenise_valid_boolean(self):
         TEST_PROGRAM = 'Boolean x = false;'
         EXPECTED_TOKENS = [Token(TokenType.TYPE_BOOLEAN, "", 1, 1),

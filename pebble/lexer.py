@@ -21,15 +21,12 @@ class Lexer:
         while self.position < len(self.source):
             if self.current_character.isalpha() or self.current_character == "_":
                 tokens.append(self.get_identifier())
-            elif self.current_character.isdigit():
-                tokens.append(self.get_number())
+            elif self.current_character.isdigit() or self.current_character == "-":
+                tokens.append(self.get_number_or_subtraction())
             elif self.current_character == "\"":
                 tokens.append(self.get_string())
             elif self.current_character == "+":
                 tokens.append(Token(TokenType.ADDITION, "", self.line, self.column))
-                self.advance()
-            elif self.current_character == "-":
-                tokens.append(Token(TokenType.SUBTRACTION, "", self.line, self.column))
                 self.advance()
             elif self.current_character == "*":
                 tokens.append(Token(TokenType.MULTIPLICATION, "", self.line, self.column))
@@ -146,6 +143,23 @@ class Lexer:
             raise PebbleLexerError(f"Unrecognised symbol {value} at line {line}, column {column}")
 
     def skip_comment(self):
+        # keep skipping until an end of line character is detected
         while self.current_character != ";":
             self.advance()
         self.advance()
+
+    def get_number_or_subtraction(self):
+        line = self.line
+        column = self.column
+        if self.current_character.isdigit():    # if the sequence starts with a digit it's a number
+            return self.get_number()
+        self.advance()
+        if self.current_character.isdigit():    # if it's a - followed by a digit it's a negative number
+            token = self.get_number()
+            token.value = "-" + token.value
+            token.line = line
+            token.column = column
+            return token
+        else:                                   # otherwise it's a subtraction
+            token = Token(TokenType.SUBTRACTION, "", line, column)
+            return token
