@@ -86,6 +86,10 @@ class Lexer:
             return Token(TokenType.TYPE_NUMBER, "", line, column)
         elif name == "string":
             return Token(TokenType.TYPE_STRING, "", line, column)
+        elif name == "boolean":
+            return Token(TokenType.TYPE_BOOLEAN, "", line, column)
+        elif name == "true" or name == "false":
+            return Token(TokenType.BOOLEAN, name, line, column)
         else:
             return Token(TokenType.IDENTIFIER, name, line, column)
 

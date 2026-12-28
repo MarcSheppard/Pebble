@@ -5,6 +5,7 @@ from enum import Enum, auto
 class TokenType(Enum):
     IDENTIFIER = auto()
     NUMBER = auto()
+    BOOLEAN = auto()
     STRING = auto()
     SET_EQUAL = auto()
     ADDITION = auto()
@@ -24,6 +25,7 @@ class TokenType(Enum):
     PRINT = auto()
     TYPE_NUMBER = auto()
     TYPE_STRING = auto()
+    TYPE_BOOLEAN = auto()
 
 
 @dataclass
