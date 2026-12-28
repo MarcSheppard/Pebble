@@ -194,9 +194,11 @@ class Parser:
         statement = None
         if self.check(TokenType.TYPE_STRING, TokenType.TYPE_NUMBER, TokenType.TYPE_BOOLEAN, TokenType.IDENTIFIER):
             statement = self.parse_assignment()
+        elif self.check(TokenType.PRINT):
+            statement = self.parse_print()
         else:
             token = self.get_current_token()
-            raise PebbleSyntaxError(f'Unrecognised token {token} at start statement at line '
+            raise PebbleSyntaxError(f'Unrecognised token {token} at start of statement at line '
                                     f'{token.line}, column {token.column}')
         self.expect(TokenType.END_OF_LINE)
         return statement
@@ -216,4 +218,8 @@ class Parser:
             return AssignmentStatement(variable_token.value, assignment_expression)
 
     def parse_print(self):
-        pass
+        self.expect(TokenType.PRINT)
+        self.expect(TokenType.LEFT_BRACKET)
+        expression = self.parse_expression()
+        self.expect(TokenType.RIGHT_BRACKET)
+        return PrintStatement(expression)

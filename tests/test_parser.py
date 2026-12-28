@@ -296,6 +296,43 @@ class TestParser(unittest.TestCase):
 
         self.assertEqual(expected, result)
 
+    def test_print_statement(self):
+        result = self.parse('print("Hello world");')
+        expected = Program(
+            [
+                PrintStatement(
+                    StringExpression("Hello world")
+                )
+            ]
+        )
+        self.assertEqual(expected, result)
+
+    def test_print_statementB(self):
+        result = self.parse('print(-563.21);')
+        expected = Program(
+            [
+                PrintStatement(
+                    NumberExpression(-563.21)
+                )
+            ]
+        )
+        self.assertEqual(expected, result)
+
+    def test_print_statementB(self):
+        result = self.parse('print(x + y);')
+        expected = Program(
+            [
+                PrintStatement(
+                    BinaryExpression(
+                        VariableExpression("x"),
+                        VariableExpression("y"),
+                        OperatorType.ADDITION
+                    )
+                )
+            ]
+        )
+        self.assertEqual(expected, result)
+
     def test_full_parse(self):
         result = self.parse("Number x = 12.3;\n"
                             "Number y = -3;\n"
@@ -324,6 +361,39 @@ class TestParser(unittest.TestCase):
         )
         self.assertEqual(expected, result)
 
+    def test_full_parseB(self):
+        result = self.parse("Number x = 12.3;\n"
+                            "Number y = -3;\n"
+                            "Boolean result = x >= y;\n"
+                            "print(result);")
+        expected = Program(
+            [
+                VariableDefinitionStatement(
+                    VariableType.NUMBER,
+                    "x",
+                    NumberExpression(12.3)
+                ),
+                VariableDefinitionStatement(
+                    VariableType.NUMBER,
+                    "y",
+                    NumberExpression(-3)
+                ),
+                VariableDefinitionStatement(
+                    VariableType.BOOLEAN,
+                    "result",
+                    BinaryExpression(
+                        VariableExpression("x"),
+                        VariableExpression("y"),
+                        OperatorType.BIGGER_THAN_OR_EQUAL
+                    )
+                ),
+                PrintStatement(
+                    VariableExpression("result")
+                )
+            ]
+        )
+        self.assertEqual(expected, result)
+
     def test_unclosed_brackets(self):
         with self.assertRaises(PebbleSyntaxError):
             result = self.parse_expression("(23 + 2 * 2")
@@ -335,3 +405,23 @@ class TestParser(unittest.TestCase):
     def test_unexpected_closed_bracketsB(self):
         with self.assertRaises(PebbleSyntaxError):
             result = self.parse("23 + 2) >= 2 * 9.5")
+
+    def test_invalid_print_statement(self):
+        with self.assertRaises(PebbleSyntaxError):
+            result = self.parse('print "Hello world";')
+
+    def test_invalid_print_statementB(self):
+        with self.assertRaises(PebbleSyntaxError):
+            result = self.parse('print("Hello world";')
+
+    def test_invalid_print_statementC(self):
+        with self.assertRaises(PebbleSyntaxError):
+            result = self.parse('prnt("Hello world");')
+
+    def test_invalid_program(self):
+        with self.assertRaises(PebbleSyntaxError):
+            result = self.parse('print("Hello world");'
+                                'print(10 + 20 * 3);'
+                                'number age = 30;'
+                                'print(age;'
+                                'age = age + 1;')
