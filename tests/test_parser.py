@@ -296,6 +296,34 @@ class TestParser(unittest.TestCase):
 
         self.assertEqual(expected, result)
 
+    def test_full_parse(self):
+        result = self.parse("Number x = 12.3;\n"
+                            "Number y = -3;\n"
+                            "x = x + y;")
+        expected = Program(
+            [
+                VariableDefinitionStatement(
+                    VariableType.NUMBER,
+                    "x",
+                    NumberExpression(12.3)
+                ),
+                VariableDefinitionStatement(
+                    VariableType.NUMBER,
+                    "y",
+                    NumberExpression(-3)
+                ),
+                AssignmentStatement(
+                    "x",
+                    BinaryExpression(
+                        VariableExpression("x"),
+                        VariableExpression("y"),
+                        OperatorType.ADDITION
+                    )
+                )
+            ]
+        )
+        self.assertEqual(expected, result)
+
     def test_unclosed_brackets(self):
         with self.assertRaises(PebbleSyntaxError):
             result = self.parse_expression("(23 + 2 * 2")

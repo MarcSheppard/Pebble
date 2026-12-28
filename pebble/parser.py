@@ -1,5 +1,3 @@
-from dataclasses import dataclass
-from enum import Enum, auto
 from pebble.tokens import *
 from pebble.pebble_error import PebbleSyntaxError
 
@@ -25,6 +23,13 @@ class VariableType(Enum):
     BOOLEAN = auto()
     NUMBER = auto()
     STRING = auto()
+
+
+TYPE_MAPPING = {
+    TokenType.TYPE_BOOLEAN: VariableType.BOOLEAN,
+    TokenType.TYPE_NUMBER: VariableType.NUMBER,
+    TokenType.TYPE_STRING: VariableType.STRING
+}
 
 
 class ASTNode:
@@ -91,7 +96,7 @@ class PrintStatement(Statement):
 
 
 @dataclass
-class Program(Statement):
+class Program(ASTNode):
     statements: list[Statement]
 
 
@@ -119,12 +124,13 @@ class Parser:
         return self.advance()
 
     def parse(self):
-        expression = self.parse_expression()
-        self.expect(TokenType.END_OF_LINE, TokenType.EOF)
-        return expression
+        program = self.parse_statements()
+        self.expect(TokenType.EOF)
+        return program
 
     def parse_primary(self):
-        token = self.expect(TokenType.LEFT_BRACKET, TokenType.NUMBER, TokenType.STRING, TokenType.BOOLEAN)
+        token = self.expect(TokenType.LEFT_BRACKET, TokenType.NUMBER, TokenType.STRING, TokenType.BOOLEAN,
+                            TokenType.IDENTIFIER)
         if token.type == TokenType.LEFT_BRACKET:
             expression = self.parse_expression()
             self.expect(TokenType.RIGHT_BRACKET)
@@ -133,6 +139,8 @@ class Parser:
             return NumberExpression(float(token.value))
         elif token.type == TokenType.BOOLEAN:
             return BooleanExpression(token.value == "true")
+        elif token.type == TokenType.IDENTIFIER:
+            return VariableExpression(token.value)
         else:
             return StringExpression(token.value)
 
@@ -177,12 +185,19 @@ class Parser:
         return expression
 
     def parse_statements(self):
-        pass
+        program = Program([])
+        while not self.check(TokenType.EOF):
+            program.statements.append(self.parse_statement())
+        return program
 
     def parse_statement(self):
         statement = None
         if self.check(TokenType.TYPE_STRING, TokenType.TYPE_NUMBER, TokenType.TYPE_BOOLEAN, TokenType.IDENTIFIER):
             statement = self.parse_assignment()
+        else:
+            token = self.get_current_token()
+            raise PebbleSyntaxError(f'Unrecognised token {token} at start statement at line '
+                                    f'{token.line}, column {token.column}')
         self.expect(TokenType.END_OF_LINE)
         return statement
 
@@ -195,11 +210,6 @@ class Parser:
         assignment_expression = self.parse_expression()
 
         if variable_type is not None:
-            TYPE_MAPPING = {
-                TokenType.TYPE_BOOLEAN: VariableType.BOOLEAN,
-                TokenType.TYPE_NUMBER: VariableType.NUMBER,
-                TokenType.TYPE_STRING: VariableType.STRING
-            }
             declared_type = TYPE_MAPPING[variable_type.type]
             return VariableDefinitionStatement(declared_type, variable_token.value, assignment_expression)
         else:
