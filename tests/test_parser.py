@@ -10,6 +10,11 @@ class TestParser(unittest.TestCase):
         parser = Parser(tokens)
         return parser.parse_expression()
 
+    def parse_statement(self, source):
+        tokens = Lexer(source).tokenize()
+        parser = Parser(tokens)
+        return parser.parse_statement()
+
     def parse(self, source):
         tokens = Lexer(source).tokenize()
         parser = Parser(tokens)
@@ -220,6 +225,73 @@ class TestParser(unittest.TestCase):
             ),
             NumberExpression(2),
             OperatorType.MULTIPLICATION
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_variable_definition_statement_bool(self):
+        result = self.parse_statement("Boolean test = false;")
+        expected = VariableDefinitionStatement(
+            VariableType.BOOLEAN,
+            "test",
+            BooleanExpression(False)
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_variable_definition_statement_boolB(self):
+        result = self.parse_statement("Boolean test = true;")
+        expected = VariableDefinitionStatement(
+            VariableType.BOOLEAN,
+            "test",
+            BooleanExpression(True)
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_variable_definition_statement_number(self):
+        result = self.parse_statement("Number num = 12.3;")
+        expected = VariableDefinitionStatement(
+            VariableType.NUMBER,
+            "num",
+            NumberExpression(12.3)
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_variable_definition_statement_string(self):
+        result = self.parse_statement('String message = "Hello";')
+        expected = VariableDefinitionStatement(
+            VariableType.STRING,
+            "message",
+            StringExpression("Hello")
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_variable_assignment_statement_boolean(self):
+        result = self.parse_statement("test = true;")
+        expected = AssignmentStatement(
+            "test",
+            BooleanExpression(True)
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_variable_assignment_statement_number(self):
+        result = self.parse_statement("test = 23.0;")
+        expected = AssignmentStatement(
+            "test",
+            NumberExpression(23.0)
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_variable_assignment_statement_string(self):
+        result = self.parse_statement('test = "Another";')
+        expected = AssignmentStatement(
+            "test",
+            StringExpression("Another")
         )
 
         self.assertEqual(expected, result)

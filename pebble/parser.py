@@ -21,6 +21,12 @@ class OperatorType(Enum):
     XOR_COMPARISON = auto()
 
 
+class VariableType(Enum):
+    BOOLEAN = auto()
+    NUMBER = auto()
+    STRING = auto()
+
+
 class ASTNode:
     pass
 
@@ -44,6 +50,11 @@ class StringExpression(Expression):
 
 
 @dataclass
+class BooleanExpression(Expression):
+    boolean: bool
+
+
+@dataclass
 class VariableExpression(Expression):
     name: str
 
@@ -59,6 +70,13 @@ class BinaryExpression(Expression):
     left_expression: ASTNode
     right_expression: ASTNode
     operator: OperatorType
+
+
+@dataclass
+class VariableDefinitionStatement(Statement):
+    type: VariableType
+    name: str
+    expression: Expression
 
 
 @dataclass
@@ -97,7 +115,7 @@ class Parser:
         token = self.get_current_token()
         if token.type not in expected_types:
             raise PebbleSyntaxError(
-                f"Unexpected token {token.value} at line {token.line}, column {token.column}. Expected token of type {expected_types}")
+                f"Unexpected token {token.value} of type {token.type} at line {token.line}, column {token.column}. Expected token of type {expected_types}")
         return self.advance()
 
     def parse(self):
@@ -106,13 +124,15 @@ class Parser:
         return expression
 
     def parse_primary(self):
-        token = self.expect(TokenType.LEFT_BRACKET, TokenType.NUMBER, TokenType.STRING)
+        token = self.expect(TokenType.LEFT_BRACKET, TokenType.NUMBER, TokenType.STRING, TokenType.BOOLEAN)
         if token.type == TokenType.LEFT_BRACKET:
             expression = self.parse_expression()
             self.expect(TokenType.RIGHT_BRACKET)
             return expression
         elif token.type == TokenType.NUMBER:
             return NumberExpression(float(token.value))
+        elif token.type == TokenType.BOOLEAN:
+            return BooleanExpression(token.value == "true")
         else:
             return StringExpression(token.value)
 
@@ -160,13 +180,30 @@ class Parser:
         pass
 
     def parse_statement(self):
-        pass
+        statement = None
+        if self.check(TokenType.TYPE_STRING, TokenType.TYPE_NUMBER, TokenType.TYPE_BOOLEAN, TokenType.IDENTIFIER):
+            statement = self.parse_assignment()
+        self.expect(TokenType.END_OF_LINE)
+        return statement
 
     def parse_assignment(self):
+        variable_type = None
+        if self.check(TokenType.TYPE_STRING, TokenType.TYPE_NUMBER, TokenType.TYPE_BOOLEAN):
+            variable_type = self.advance()
         variable_token = self.expect(TokenType.IDENTIFIER)
         self.expect(TokenType.SET_EQUAL)
         assignment_expression = self.parse_expression()
-        return AssignmentStatement(variable_token.name, assignment_expression)
+
+        if variable_type is not None:
+            TYPE_MAPPING = {
+                TokenType.TYPE_BOOLEAN: VariableType.BOOLEAN,
+                TokenType.TYPE_NUMBER: VariableType.NUMBER,
+                TokenType.TYPE_STRING: VariableType.STRING
+            }
+            declared_type = TYPE_MAPPING[variable_type.type]
+            return VariableDefinitionStatement(declared_type, variable_token.value, assignment_expression)
+        else:
+            return AssignmentStatement(variable_token.value, assignment_expression)
 
     def parse_print(self):
         pass
