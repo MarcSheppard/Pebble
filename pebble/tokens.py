@@ -18,6 +18,7 @@ class TokenType(Enum):
     SMALLER_THAN_OR_EQUAL = auto()
     GREATER_THAN = auto()
     GREATER_THAN_OR_EQUAL = auto()
+    NOT = auto()
     AND = auto()
     OR = auto()
     XOR = auto()

@@ -93,6 +93,8 @@ class Lexer:
             return Token(TokenType.OR, "", line, column)
         elif name == "xor":
             return Token(TokenType.XOR, "", line, column)
+        elif name == "not":
+            return Token(TokenType.NOT, "", line, column)
         else:
             return Token(TokenType.IDENTIFIER, name, line, column)
 

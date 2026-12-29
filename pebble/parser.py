@@ -7,6 +7,7 @@ class OperatorType(Enum):
     SUBTRACTION = auto()
     MULTIPLICATION = auto()
     DIVISION = auto()
+    NEGATE = auto()
     EQUAL = auto()
     NOT_EQUAL = auto()
     BIGGER_THAN = auto()
@@ -144,15 +145,37 @@ class Parser:
         else:
             return StringExpression(token.value)
 
+    # parses operations on a single operand (e.g NOT) then passes control to parse_primary()
+    def parse_unary(self):
+        if self.check(TokenType.LEFT_BRACKET, TokenType.NUMBER, TokenType.STRING, TokenType.BOOLEAN,
+                      TokenType.IDENTIFIER):
+            return self.parse_primary()
+
+        token = self.expect(TokenType.NOT, TokenType.SUBTRACTION)
+        if token.type == TokenType.NOT:
+            expression = UnaryExpression(
+                self.parse_unary(),
+                OperatorType.NOT
+            )
+            return expression
+        else:
+            expression = UnaryExpression(
+                self.parse_unary(),
+                OperatorType.NEGATE
+            )
+            return expression
+
+    # parses multiplication and division operations then passes control to parse_unary()
     def parse_factor(self):
-        expression = self.parse_primary()  # get left and starting operand
+        expression = self.parse_unary()  # get left and starting operand
         while self.check(TokenType.MULTIPLICATION, TokenType.DIVISION):
             operator_token = self.advance()
-            right_operand = self.parse_primary()
+            right_operand = self.parse_unary()
             operator = OperatorType.MULTIPLICATION if operator_token.type == TokenType.MULTIPLICATION else OperatorType.DIVISION
             expression = BinaryExpression(expression, right_operand, operator)
         return expression
 
+    # parses addition and subtraction operations then passes control to parse_factor()
     def parse_term(self):
         expression = self.parse_factor()  # get left and starting factor expression
         while self.check(TokenType.ADDITION, TokenType.SUBTRACTION):
@@ -162,6 +185,7 @@ class Parser:
             expression = BinaryExpression(expression, right_operand, operator)
         return expression
 
+    # parses numerical comparisons then passes control to parse_term()
     def parse_expression(self):
         expression = self.parse_term()  # get left and starting term expression
         while self.check(TokenType.SMALLER_THAN, TokenType.SMALLER_THAN_OR_EQUAL, TokenType.GREATER_THAN,
@@ -184,6 +208,7 @@ class Parser:
             expression = BinaryExpression(expression, right_operand, operator)
         return expression
 
+    # parses logical comparisons then passes control to parse_expression()
     def parse_logical_expression(self):
         expression = self.parse_expression()  # get left and starting term expression
         while self.check(TokenType.AND, TokenType.OR, TokenType.XOR):
@@ -199,12 +224,14 @@ class Parser:
             expression = BinaryExpression(expression, right_operand, operator)
         return expression
 
+    # parses a program into a list of statements
     def parse_statements(self):
         program = Program([])
         while not self.check(TokenType.EOF):
             program.statements.append(self.parse_statement())
         return program
 
+    # parses what kind of statement is being processed then passes control to parse_assignment() or parse_print()
     def parse_statement(self):
         statement = None
         if self.check(TokenType.TYPE_STRING, TokenType.TYPE_NUMBER, TokenType.TYPE_BOOLEAN, TokenType.IDENTIFIER):
@@ -218,6 +245,7 @@ class Parser:
         self.expect(TokenType.END_OF_LINE)
         return statement
 
+    # parses an assignment statement and passes control to parse_logical_expression()
     def parse_assignment(self):
         variable_type = None
         if self.check(TokenType.TYPE_STRING, TokenType.TYPE_NUMBER, TokenType.TYPE_BOOLEAN):
@@ -232,6 +260,7 @@ class Parser:
         else:
             return AssignmentStatement(variable_token.value, assignment_expression)
 
+    # parses a print statement and passes control to parse_logical_expression()
     def parse_print(self):
         self.expect(TokenType.PRINT)
         self.expect(TokenType.LEFT_BRACKET)

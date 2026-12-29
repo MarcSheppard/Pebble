@@ -150,6 +150,30 @@ class TestPebbleLexer(unittest.TestCase):
         tokens = lexer.tokenize()
         self.assertEqual(EXPECTED_TOKENS, tokens)
 
+    def test_tokenise_valid_not(self):
+        TEST_PROGRAM = 'not x == 0;'
+        EXPECTED_TOKENS = [Token(TokenType.NOT, "", 1, 1),
+                           Token(TokenType.IDENTIFIER, "x", 1, 5),
+                           Token(TokenType.EQUAL, "", 1, 7),
+                           Token(TokenType.NUMBER, "0", 1, 10),
+                           Token(TokenType.END_OF_LINE, "", 1, 11),
+                           Token(TokenType.EOF, "", 1, 12)]
+        lexer = Lexer(TEST_PROGRAM)
+        tokens = lexer.tokenize()
+        self.assertEqual(EXPECTED_TOKENS, tokens)
+
+    def test_tokenise_valid_negation(self):
+        TEST_PROGRAM = 'y = -x;'
+        EXPECTED_TOKENS = [Token(TokenType.IDENTIFIER, "y", 1, 1),
+                           Token(TokenType.SET_EQUAL, "", 1, 3),
+                           Token(TokenType.SUBTRACTION, "", 1, 5),
+                           Token(TokenType.IDENTIFIER, "x", 1, 6),
+                           Token(TokenType.END_OF_LINE, "", 1, 7),
+                           Token(TokenType.EOF, "", 1, 8)]
+        lexer = Lexer(TEST_PROGRAM)
+        tokens = lexer.tokenize()
+        self.assertEqual(EXPECTED_TOKENS, tokens)
+
     def test_tokenise_invalid_number(self):
         TEST_PROGRAM = 'Number broken_num = 123.45.6;'
         lexer = Lexer(TEST_PROGRAM)
