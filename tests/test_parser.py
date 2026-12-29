@@ -5,6 +5,11 @@ from pebble.parser import *
 
 
 class TestParser(unittest.TestCase):
+    def parse_logical_expression(self, source):
+        tokens = Lexer(source).tokenize()
+        parser = Parser(tokens)
+        return parser.parse_logical_expression()
+
     def parse_expression(self, source):
         tokens = Lexer(source).tokenize()
         parser = Parser(tokens)
@@ -225,6 +230,82 @@ class TestParser(unittest.TestCase):
             ),
             NumberExpression(2),
             OperatorType.MULTIPLICATION
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_logical_comparison_and(self):
+        result = self.parse_logical_expression("x > y and x < 0")
+
+        expected = BinaryExpression(
+            BinaryExpression(
+                VariableExpression("x"),
+                VariableExpression("y"),
+                OperatorType.BIGGER_THAN
+            ),
+            BinaryExpression(
+                VariableExpression("x"),
+                NumberExpression(0.0),
+                OperatorType.SMALLER_THAN
+            ),
+            OperatorType.AND_COMPARISON
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_logical_comparison_or(self):
+        result = self.parse_logical_expression("x > y or x < 0")
+
+        expected = BinaryExpression(
+            BinaryExpression(
+                VariableExpression("x"),
+                VariableExpression("y"),
+                OperatorType.BIGGER_THAN
+            ),
+            BinaryExpression(
+                VariableExpression("x"),
+                NumberExpression(0.0),
+                OperatorType.SMALLER_THAN
+            ),
+            OperatorType.OR_COMPARISON
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_logical_comparison_xor(self):
+        result = self.parse_logical_expression("x > y xor x < 0")
+
+        expected = BinaryExpression(
+            BinaryExpression(
+                VariableExpression("x"),
+                VariableExpression("y"),
+                OperatorType.BIGGER_THAN
+            ),
+            BinaryExpression(
+                VariableExpression("x"),
+                NumberExpression(0.0),
+                OperatorType.SMALLER_THAN
+            ),
+            OperatorType.XOR_COMPARISON
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_logical_comparison_brackets(self):
+        result = self.parse_logical_expression("(x or y) and (x or z)")
+
+        expected = BinaryExpression(
+            BinaryExpression(
+                VariableExpression("x"),
+                VariableExpression("y"),
+                OperatorType.OR_COMPARISON
+            ),
+            BinaryExpression(
+                VariableExpression("x"),
+                VariableExpression("z"),
+                OperatorType.OR_COMPARISON
+            ),
+            OperatorType.AND_COMPARISON
         )
 
         self.assertEqual(expected, result)

@@ -87,6 +87,12 @@ class Lexer:
             return Token(TokenType.TYPE_BOOLEAN, "", line, column)
         elif name == "true" or name == "false":
             return Token(TokenType.BOOLEAN, name, line, column)
+        elif name == "and":
+            return Token(TokenType.AND, "", line, column)
+        elif name == "or":
+            return Token(TokenType.OR, "", line, column)
+        elif name == "xor":
+            return Token(TokenType.XOR, "", line, column)
         else:
             return Token(TokenType.IDENTIFIER, name, line, column)
 

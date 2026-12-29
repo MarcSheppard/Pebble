@@ -132,7 +132,7 @@ class Parser:
         token = self.expect(TokenType.LEFT_BRACKET, TokenType.NUMBER, TokenType.STRING, TokenType.BOOLEAN,
                             TokenType.IDENTIFIER)
         if token.type == TokenType.LEFT_BRACKET:
-            expression = self.parse_expression()
+            expression = self.parse_logical_expression()
             self.expect(TokenType.RIGHT_BRACKET)
             return expression
         elif token.type == TokenType.NUMBER:
@@ -184,6 +184,21 @@ class Parser:
             expression = BinaryExpression(expression, right_operand, operator)
         return expression
 
+    def parse_logical_expression(self):
+        expression = self.parse_expression()  # get left and starting term expression
+        while self.check(TokenType.AND, TokenType.OR, TokenType.XOR):
+            operator_token = self.advance()
+            right_operand = self.parse_expression()
+            operator = None
+            if operator_token.type == TokenType.AND:
+                operator = OperatorType.AND_COMPARISON
+            elif operator_token.type == TokenType.OR:
+                operator = OperatorType.OR_COMPARISON
+            else:
+                operator = OperatorType.XOR_COMPARISON
+            expression = BinaryExpression(expression, right_operand, operator)
+        return expression
+
     def parse_statements(self):
         program = Program([])
         while not self.check(TokenType.EOF):
@@ -209,7 +224,7 @@ class Parser:
             variable_type = self.advance()
         variable_token = self.expect(TokenType.IDENTIFIER)
         self.expect(TokenType.SET_EQUAL)
-        assignment_expression = self.parse_expression()
+        assignment_expression = self.parse_logical_expression()
 
         if variable_type is not None:
             declared_type = TYPE_MAPPING[variable_type.type]
@@ -220,6 +235,6 @@ class Parser:
     def parse_print(self):
         self.expect(TokenType.PRINT)
         self.expect(TokenType.LEFT_BRACKET)
-        expression = self.parse_expression()
+        expression = self.parse_logical_expression()
         self.expect(TokenType.RIGHT_BRACKET)
         return PrintStatement(expression)

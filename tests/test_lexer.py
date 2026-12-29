@@ -133,6 +133,23 @@ class TestPebbleLexer(unittest.TestCase):
         tokens = lexer.tokenize()
         self.assertEqual(EXPECTED_TOKENS, tokens)
 
+    def test_tokenise_valid_boolean_operators(self):
+        TEST_PROGRAM = 'true and true or false xor 2 > -2.21;'
+        EXPECTED_TOKENS = [Token(TokenType.BOOLEAN, "true", 1, 1),
+                           Token(TokenType.AND, "", 1, 6),
+                           Token(TokenType.BOOLEAN, "true", 1, 10),
+                           Token(TokenType.OR, "", 1, 15),
+                           Token(TokenType.BOOLEAN, "false", 1, 18),
+                           Token(TokenType.XOR, "", 1, 24),
+                           Token(TokenType.NUMBER, "2", 1, 28),
+                           Token(TokenType.GREATER_THAN, "", 1, 30),
+                           Token(TokenType.NUMBER, "-2.21", 1, 32),
+                           Token(TokenType.END_OF_LINE, "", 1, 37),
+                           Token(TokenType.EOF, "", 1, 38)]
+        lexer = Lexer(TEST_PROGRAM)
+        tokens = lexer.tokenize()
+        self.assertEqual(EXPECTED_TOKENS, tokens)
+
     def test_tokenise_invalid_number(self):
         TEST_PROGRAM = 'Number broken_num = 123.45.6;'
         lexer = Lexer(TEST_PROGRAM)
