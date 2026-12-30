@@ -12,6 +12,13 @@ class TestPebbleInterpreter(unittest.TestCase):
         interpreter = Interpreter()
         return interpreter.evaluate(parser.parse_logical_expression())
 
+    def interpret_program(self, program):
+        lexer = Lexer(program)
+        parser = Parser(lexer.tokenize())
+        interpreter = Interpreter()
+        interpreter.interpret(parser.parse())
+        return interpreter
+
     def test_addition_expression(self):
         TEST_EXPRESSION = '12 + 8 + 1.1'
         EXPECTED_RESULT = 21.1
@@ -41,3 +48,30 @@ class TestPebbleInterpreter(unittest.TestCase):
         EXPECTED_RESULT = 14
         result = self.interpret_expression(TEST_EXPRESSION)
         self.assertEqual(EXPECTED_RESULT, result)
+
+    def test_number_variable_definition(self):
+        TEST_PROGRAM = 'Number x = 12 * 2 - 1;'
+        EXPECTED_RESULT = 23
+        interpreter = self.interpret_program(TEST_PROGRAM)
+        self.assertEqual(EXPECTED_RESULT, interpreter.environment.get_variable("x"))
+
+    def test_number_variable_assignment(self):
+        TEST_PROGRAM = 'Number x = 12 * 2 - 1;\n' \
+                       'Number y = -3;\n' \
+                       'x = x + y * 2;'
+        EXPECTED_RESULT = 17
+        interpreter = self.interpret_program(TEST_PROGRAM)
+        self.assertEqual(EXPECTED_RESULT, interpreter.environment.get_variable("x"))
+
+    def test_string_variable_definition(self):
+        TEST_PROGRAM = 'String text = "Test message here.";'
+        EXPECTED_RESULT = "Test message here."
+        interpreter = self.interpret_program(TEST_PROGRAM)
+        self.assertEqual(EXPECTED_RESULT, interpreter.environment.get_variable("text"))
+
+    def test_string_variable_definition(self):
+        TEST_PROGRAM = 'String text = "Test message here.";\n' \
+                       'text = "Hello world";'
+        EXPECTED_RESULT = "Hello world"
+        interpreter = self.interpret_program(TEST_PROGRAM)
+        self.assertEqual(EXPECTED_RESULT, interpreter.environment.get_variable("text"))

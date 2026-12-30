@@ -24,13 +24,21 @@ class Interpreter:
             return expression.boolean
         elif isinstance(expression, StringExpression):
             return expression.string
+        elif isinstance(expression, VariableExpression):
+            return self.environment.get_variable(expression.name)
         else:
             raise PebbleRuntimeError(f'Unrecognised expression of type {type(expression)} encountered.')
 
     # executes the given statement
     def execute(self, statement):
-        # recognise and execute the statement here
-        self.statement_index += 1
+        if isinstance(statement, VariableDefinitionStatement):
+            value = self.evaluate(statement.expression)
+            self.environment.add_variable(statement.name, value)
+        elif isinstance(statement, AssignmentStatement):
+            value = self.evaluate(statement.expression)
+            self.environment.update_variable(statement.name, value)
+        else:
+            raise PebbleRuntimeError(f'Unrecognised statement of type {type(statement)} encountered.')
 
     def evaluate_binary(self, expression):
         left_value = self.evaluate(expression.left_expression)
