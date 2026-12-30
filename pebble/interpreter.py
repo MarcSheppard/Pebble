@@ -51,6 +51,24 @@ class Interpreter:
             return left_value * right_value
         elif expression.operator == OperatorType.DIVISION:
             return left_value / right_value
+        elif expression.operator == OperatorType.EQUAL:
+            return left_value == right_value
+        elif expression.operator == OperatorType.NOT_EQUAL:
+            return left_value != right_value
+        elif expression.operator == OperatorType.SMALLER_THAN:
+            return left_value < right_value
+        elif expression.operator == OperatorType.SMALLER_THAN_OR_EQUAL:
+            return left_value <= right_value
+        elif expression.operator == OperatorType.BIGGER_THAN:
+            return left_value > right_value
+        elif expression.operator == OperatorType.BIGGER_THAN_OR_EQUAL:
+            return left_value >= right_value
+        elif expression.operator == OperatorType.AND_COMPARISON:
+            return left_value and right_value
+        elif expression.operator == OperatorType.OR_COMPARISON:
+            return left_value or right_value
+        elif expression.operator == OperatorType.XOR_COMPARISON:
+            return left_value != right_value
         else:
             raise PebbleRuntimeError(f'Unrecognised binary operator {expression.operator} encountered.')
 
