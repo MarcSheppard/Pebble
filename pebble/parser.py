@@ -83,17 +83,23 @@ class VariableDefinitionStatement(Statement):
     type: VariableType
     name: str
     expression: Expression
+    line: int
+    column: int
 
 
 @dataclass
 class AssignmentStatement(Statement):
     name: str
     expression: Expression
+    line: int
+    column: int
 
 
 @dataclass
 class PrintStatement(Statement):
     expression: Expression
+    line: int
+    column: int
 
 
 @dataclass
@@ -105,6 +111,8 @@ class Parser:
     def __init__(self, tokens):
         self.tokens = tokens
         self.token_index = 0
+        self.line = 1
+        self.column = 1
 
     def get_current_token(self):
         return self.tokens[self.token_index]
@@ -229,6 +237,9 @@ class Parser:
         program = Program([])
         while not self.check(TokenType.EOF):
             program.statements.append(self.parse_statement())
+            current_token = self.tokens[self.token_index]
+            self.line = current_token.line
+            self.column = current_token.column
         return program
 
     # parses what kind of statement is being processed then passes control to parse_assignment() or parse_print()
@@ -256,9 +267,9 @@ class Parser:
 
         if variable_type is not None:
             declared_type = TYPE_MAPPING[variable_type.type]
-            return VariableDefinitionStatement(declared_type, variable_token.value, assignment_expression)
+            return VariableDefinitionStatement(declared_type, variable_token.value, assignment_expression, self.line, self.column)
         else:
-            return AssignmentStatement(variable_token.value, assignment_expression)
+            return AssignmentStatement(variable_token.value, assignment_expression, self.line, self.column)
 
     # parses a print statement and passes control to parse_logical_expression()
     def parse_print(self):
@@ -266,4 +277,4 @@ class Parser:
         self.expect(TokenType.LEFT_BRACKET)
         expression = self.parse_logical_expression()
         self.expect(TokenType.RIGHT_BRACKET)
-        return PrintStatement(expression)
+        return PrintStatement(expression, self.line, self.column)

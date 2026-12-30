@@ -1,5 +1,6 @@
-from lexer import *
-from parser import *
+from pebble.lexer import Lexer
+from pebble.parser import Parser
+from pebble.interpreter import Interpreter
 
 
 def get_program_file(filepath):
@@ -16,16 +17,13 @@ def get_program_file(filepath):
 
 
 if __name__ == '__main__':
-    #filepath = input("filepath to .peb file: ")
-    #program = get_program_file(filepath)
-    #print(program)
-    #lexer = Lexer(program)
-    #tokens = lexer.tokenize()
-    #print(len(tokens))
-
-    program = "12 + 3 * 4 - 2 == 13 + 4"
+    filepath = input("filepath to .peb file: ")
+    program = get_program_file(filepath)
     lexer = Lexer(program)
     tokens = lexer.tokenize()
     parser = Parser(tokens)
-    expression = parser.parse_expression()
-    print("TEST")
+    program = parser.parse()
+    interpreter = Interpreter()
+    interpreter.interpret(program)
+    print(interpreter.environment.get_log())
+    #print(interpreter.getLog())

@@ -1,0 +1,13 @@
+Number INPUT_NUMBER = 16;
+
+# apply newton interation to approximate sqrt;
+Number x = INPUT_NUMBER;
+x = (x + (INPUT_NUMBER / x)) / 2;
+x = (x + (INPUT_NUMBER / x)) / 2;
+x = (x + (INPUT_NUMBER / x)) / 2;
+x = (x + (INPUT_NUMBER / x)) / 2;
+x = (x + (INPUT_NUMBER / x)) / 2;
+print("The square root of ");
+print(INPUT_NUMBER);
+print(" is approximately ");
+print(x);

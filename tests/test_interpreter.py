@@ -229,6 +229,12 @@ class TestPebbleInterpreter(unittest.TestCase):
         result = self.interpret_expression(TEST_EXPRESSION)
         self.assertEqual(EXPECTED_RESULT, result)
 
+    def test_complex_expression(self):
+        TEST_EXPRESSION = '(13 + 1) * 2 / 1.5 < 27 - 1 / 0.5 and not(5 * 3 + 1 == (4 - 1 / 2) * 2.53) or (true xor true)'
+        EXPECTED_RESULT = True
+        result = self.interpret_expression(TEST_EXPRESSION)
+        self.assertEqual(EXPECTED_RESULT, result)
+
     def test_number_variable_definition(self):
         TEST_PROGRAM = 'Number x = 12 * 2 - 1;'
         EXPECTED_RESULT = 23

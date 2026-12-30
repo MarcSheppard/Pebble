@@ -37,8 +37,12 @@ class Interpreter:
         elif isinstance(statement, AssignmentStatement):
             value = self.evaluate(statement.expression)
             self.environment.update_variable(statement.name, value)
+        elif isinstance(statement, PrintStatement):
+            value = self.evaluate(statement.expression)
+            self.environment.add_to_log(str(value))
         else:
-            raise PebbleRuntimeError(f'Unrecognised statement of type {type(statement)} encountered.')
+            raise PebbleRuntimeError(f'Unrecognised statement of type {type(statement)} encountered, at line '
+                                     f'{statement.line}, column {statement.column}.')
 
     def evaluate_binary(self, expression):
         left_value = self.evaluate(expression.left_expression)

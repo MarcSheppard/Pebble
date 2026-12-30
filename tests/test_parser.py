@@ -315,7 +315,9 @@ class TestParser(unittest.TestCase):
         expected = VariableDefinitionStatement(
             VariableType.BOOLEAN,
             "test",
-            BooleanExpression(False)
+            BooleanExpression(False),
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -325,7 +327,9 @@ class TestParser(unittest.TestCase):
         expected = VariableDefinitionStatement(
             VariableType.BOOLEAN,
             "test",
-            BooleanExpression(True)
+            BooleanExpression(True),
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -335,7 +339,9 @@ class TestParser(unittest.TestCase):
         expected = VariableDefinitionStatement(
             VariableType.NUMBER,
             "num",
-            NumberExpression(12.3)
+            NumberExpression(12.3),
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -345,7 +351,9 @@ class TestParser(unittest.TestCase):
         expected = VariableDefinitionStatement(
             VariableType.STRING,
             "message",
-            StringExpression("Hello")
+            StringExpression("Hello"),
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -354,7 +362,9 @@ class TestParser(unittest.TestCase):
         result = self.parse_statement("test = true;")
         expected = AssignmentStatement(
             "test",
-            BooleanExpression(True)
+            BooleanExpression(True),
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -363,7 +373,9 @@ class TestParser(unittest.TestCase):
         result = self.parse_statement("test = 23.0;")
         expected = AssignmentStatement(
             "test",
-            NumberExpression(23.0)
+            NumberExpression(23.0),
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -372,7 +384,9 @@ class TestParser(unittest.TestCase):
         result = self.parse_statement('test = "Another";')
         expected = AssignmentStatement(
             "test",
-            StringExpression("Another")
+            StringExpression("Another"),
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -382,7 +396,9 @@ class TestParser(unittest.TestCase):
         expected = Program(
             [
                 PrintStatement(
-                    StringExpression("Hello world")
+                    StringExpression("Hello world"),
+                    1,
+                    1
                 )
             ]
         )
@@ -445,7 +461,9 @@ class TestParser(unittest.TestCase):
         expected = Program(
             [
                 PrintStatement(
-                    NumberExpression(-563.21)
+                    NumberExpression(-563.21),
+                    1,
+                    1
                 )
             ]
         )
@@ -460,7 +478,9 @@ class TestParser(unittest.TestCase):
                         VariableExpression("x"),
                         VariableExpression("y"),
                         OperatorType.ADDITION
-                    )
+                    ),
+                    1,
+                    1
                 )
             ]
         )
@@ -475,12 +495,16 @@ class TestParser(unittest.TestCase):
                 VariableDefinitionStatement(
                     VariableType.NUMBER,
                     "x",
-                    NumberExpression(12.3)
+                    NumberExpression(12.3),
+                    1,
+                    1
                 ),
                 VariableDefinitionStatement(
                     VariableType.NUMBER,
                     "y",
-                    NumberExpression(-3)
+                    NumberExpression(-3),
+                    2,
+                    1
                 ),
                 AssignmentStatement(
                     "x",
@@ -488,7 +512,9 @@ class TestParser(unittest.TestCase):
                         VariableExpression("x"),
                         VariableExpression("y"),
                         OperatorType.ADDITION
-                    )
+                    ),
+                    3,
+                    1
                 )
             ]
         )
@@ -504,12 +530,16 @@ class TestParser(unittest.TestCase):
                 VariableDefinitionStatement(
                     VariableType.NUMBER,
                     "x",
-                    NumberExpression(12.3)
+                    NumberExpression(12.3),
+                    1,
+                    1
                 ),
                 VariableDefinitionStatement(
                     VariableType.NUMBER,
                     "y",
-                    NumberExpression(-3)
+                    NumberExpression(-3),
+                    2,
+                    1
                 ),
                 VariableDefinitionStatement(
                     VariableType.BOOLEAN,
@@ -518,10 +548,14 @@ class TestParser(unittest.TestCase):
                         VariableExpression("x"),
                         VariableExpression("y"),
                         OperatorType.BIGGER_THAN_OR_EQUAL
-                    )
+                    ),
+                    3,
+                    1
                 ),
                 PrintStatement(
-                    VariableExpression("result")
+                    VariableExpression("result"),
+                    4,
+                    1
                 )
             ]
         )
