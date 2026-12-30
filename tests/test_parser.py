@@ -401,6 +401,19 @@ class TestParser(unittest.TestCase):
 
         self.assertEqual(expected, result)
 
+    def test_not_operationB(self):
+        result = self.parse_logical_expression('not (x > y);')
+        expected = UnaryExpression(
+            BinaryExpression(
+                VariableExpression("x"),
+                VariableExpression("y"),
+                OperatorType.BIGGER_THAN
+            ),
+            OperatorType.NOT
+        )
+
+        self.assertEqual(expected, result)
+
     def test_negation_operation(self):
         result = self.parse_logical_expression('x <= -y;')
         expected = BinaryExpression(
@@ -410,6 +423,19 @@ class TestParser(unittest.TestCase):
                 OperatorType.NEGATE
             ),
             OperatorType.SMALLER_THAN_OR_EQUAL
+        )
+
+        self.assertEqual(expected, result)
+
+    def test_negation_operationB(self):
+        result = self.parse_logical_expression('-(x * 10);')
+        expected = UnaryExpression(
+            BinaryExpression(
+                VariableExpression("x"),
+                NumberExpression(10),
+                OperatorType.MULTIPLICATION
+            ),
+            OperatorType.NEGATE
         )
 
         self.assertEqual(expected, result)
