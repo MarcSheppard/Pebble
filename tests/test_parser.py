@@ -45,7 +45,9 @@ class TestParser(unittest.TestCase):
         expected = BinaryExpression(
             NumberExpression(2.0),
             NumberExpression(3.0),
-            OperatorType.ADDITION
+            OperatorType.ADDITION,
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -56,7 +58,9 @@ class TestParser(unittest.TestCase):
         expected = BinaryExpression(
             NumberExpression(1.3),
             NumberExpression(2),
-            OperatorType.MULTIPLICATION
+            OperatorType.MULTIPLICATION,
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -67,7 +71,9 @@ class TestParser(unittest.TestCase):
         expected = BinaryExpression(
             NumberExpression(3.1),
             NumberExpression(2.2),
-            OperatorType.DIVISION
+            OperatorType.DIVISION,
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -79,9 +85,14 @@ class TestParser(unittest.TestCase):
             BinaryExpression(
                 NumberExpression(1.3),
                 NumberExpression(2),
-                OperatorType.MULTIPLICATION),
+                OperatorType.MULTIPLICATION,
+                1,
+                1
+            ),
             NumberExpression(3),
-            OperatorType.DIVISION
+            OperatorType.DIVISION,
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -93,9 +104,14 @@ class TestParser(unittest.TestCase):
             BinaryExpression(
                 NumberExpression(1.3),
                 NumberExpression(2),
-                OperatorType.DIVISION),
+                OperatorType.DIVISION,
+                1,
+                1
+            ),
             NumberExpression(3),
-            OperatorType.MULTIPLICATION
+            OperatorType.MULTIPLICATION,
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -106,7 +122,9 @@ class TestParser(unittest.TestCase):
         expected = BinaryExpression(
             NumberExpression(3.1),
             NumberExpression(2.2),
-            OperatorType.SUBTRACTION
+            OperatorType.SUBTRACTION,
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -117,7 +135,9 @@ class TestParser(unittest.TestCase):
         expected = BinaryExpression(
             NumberExpression(3.1),
             NumberExpression(2.2),
-            OperatorType.BIGGER_THAN
+            OperatorType.BIGGER_THAN,
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -128,7 +148,9 @@ class TestParser(unittest.TestCase):
         expected = BinaryExpression(
             NumberExpression(3.1),
             NumberExpression(2.2),
-            OperatorType.BIGGER_THAN_OR_EQUAL
+            OperatorType.BIGGER_THAN_OR_EQUAL,
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -139,7 +161,9 @@ class TestParser(unittest.TestCase):
         expected = BinaryExpression(
             NumberExpression(3.1),
             NumberExpression(2.2),
-            OperatorType.SMALLER_THAN
+            OperatorType.SMALLER_THAN,
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -150,7 +174,9 @@ class TestParser(unittest.TestCase):
         expected = BinaryExpression(
             NumberExpression(3.1),
             NumberExpression(2.2),
-            OperatorType.SMALLER_THAN_OR_EQUAL
+            OperatorType.SMALLER_THAN_OR_EQUAL,
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -161,7 +187,9 @@ class TestParser(unittest.TestCase):
         expected = BinaryExpression(
             NumberExpression(3.1),
             NumberExpression(2.2),
-            OperatorType.EQUAL
+            OperatorType.EQUAL,
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -172,7 +200,9 @@ class TestParser(unittest.TestCase):
         expected = BinaryExpression(
             NumberExpression(3.1),
             NumberExpression(2.2),
-            OperatorType.NOT_EQUAL
+            OperatorType.NOT_EQUAL,
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -186,24 +216,36 @@ class TestParser(unittest.TestCase):
                     BinaryExpression(
                         NumberExpression(3),
                         NumberExpression(2),
-                        OperatorType.MULTIPLICATION
+                        OperatorType.MULTIPLICATION,
+                        1,
+                        1
                     ),
                     BinaryExpression(
                         NumberExpression(1),
                         NumberExpression(3),
-                        OperatorType.DIVISION
+                        OperatorType.DIVISION,
+                        1,
+                        9
                     ),
-                    OperatorType.ADDITION
+                    OperatorType.ADDITION,
+                    1,
+                    1
                 ),
                 NumberExpression(2.2),
-                OperatorType.SUBTRACTION
+                OperatorType.SUBTRACTION,
+                1,
+                1
             ),
             BinaryExpression(
                 NumberExpression(1),
                 NumberExpression(0.01),
-                OperatorType.ADDITION
+                OperatorType.ADDITION,
+                1,
+                23
             ),
-            OperatorType.SMALLER_THAN
+            OperatorType.SMALLER_THAN,
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -214,7 +256,9 @@ class TestParser(unittest.TestCase):
         expected = BinaryExpression(
             NumberExpression(3.1),
             NumberExpression(2.2),
-            OperatorType.NOT_EQUAL
+            OperatorType.NOT_EQUAL,
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -226,10 +270,14 @@ class TestParser(unittest.TestCase):
             BinaryExpression(
                 NumberExpression(3),
                 NumberExpression(2),
-                OperatorType.ADDITION
+                OperatorType.ADDITION,
+                1,
+                2
             ),
             NumberExpression(2),
-            OperatorType.MULTIPLICATION
+            OperatorType.MULTIPLICATION,
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -241,14 +289,20 @@ class TestParser(unittest.TestCase):
             BinaryExpression(
                 VariableExpression("x"),
                 VariableExpression("y"),
-                OperatorType.BIGGER_THAN
+                OperatorType.BIGGER_THAN,
+                1,
+                1
             ),
             BinaryExpression(
                 VariableExpression("x"),
                 NumberExpression(0.0),
-                OperatorType.SMALLER_THAN
+                OperatorType.SMALLER_THAN,
+                1,
+                11
             ),
-            OperatorType.AND_COMPARISON
+            OperatorType.AND_COMPARISON,
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -260,14 +314,20 @@ class TestParser(unittest.TestCase):
             BinaryExpression(
                 VariableExpression("x"),
                 VariableExpression("y"),
-                OperatorType.BIGGER_THAN
+                OperatorType.BIGGER_THAN,
+                1,
+                1
             ),
             BinaryExpression(
                 VariableExpression("x"),
                 NumberExpression(0.0),
-                OperatorType.SMALLER_THAN
+                OperatorType.SMALLER_THAN,
+                1,
+                10
             ),
-            OperatorType.OR_COMPARISON
+            OperatorType.OR_COMPARISON,
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -279,14 +339,20 @@ class TestParser(unittest.TestCase):
             BinaryExpression(
                 VariableExpression("x"),
                 VariableExpression("y"),
-                OperatorType.BIGGER_THAN
+                OperatorType.BIGGER_THAN,
+                1,
+                1
             ),
             BinaryExpression(
                 VariableExpression("x"),
                 NumberExpression(0.0),
-                OperatorType.SMALLER_THAN
+                OperatorType.SMALLER_THAN,
+                1,
+                11
             ),
-            OperatorType.XOR_COMPARISON
+            OperatorType.XOR_COMPARISON,
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -298,14 +364,20 @@ class TestParser(unittest.TestCase):
             BinaryExpression(
                 VariableExpression("x"),
                 VariableExpression("y"),
-                OperatorType.OR_COMPARISON
+                OperatorType.OR_COMPARISON,
+                1,
+                2
             ),
             BinaryExpression(
                 VariableExpression("x"),
                 VariableExpression("z"),
-                OperatorType.OR_COMPARISON
+                OperatorType.OR_COMPARISON,
+                1,
+                15
             ),
-            OperatorType.AND_COMPARISON
+            OperatorType.AND_COMPARISON,
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -410,9 +482,13 @@ class TestParser(unittest.TestCase):
             VariableExpression("x"),
             UnaryExpression(
                 VariableExpression("y"),
-                OperatorType.NOT
+                OperatorType.NOT,
+                1,
+                7
             ),
-            OperatorType.AND_COMPARISON
+            OperatorType.AND_COMPARISON,
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -423,9 +499,13 @@ class TestParser(unittest.TestCase):
             BinaryExpression(
                 VariableExpression("x"),
                 VariableExpression("y"),
-                OperatorType.BIGGER_THAN
+                OperatorType.BIGGER_THAN,
+                1,
+                6
             ),
-            OperatorType.NOT
+            OperatorType.NOT,
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -436,9 +516,13 @@ class TestParser(unittest.TestCase):
             VariableExpression("x"),
             UnaryExpression(
                 VariableExpression("y"),
-                OperatorType.NEGATE
+                OperatorType.NEGATE,
+                1,
+                6
             ),
-            OperatorType.SMALLER_THAN_OR_EQUAL
+            OperatorType.SMALLER_THAN_OR_EQUAL,
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -449,9 +533,13 @@ class TestParser(unittest.TestCase):
             BinaryExpression(
                 VariableExpression("x"),
                 NumberExpression(10),
-                OperatorType.MULTIPLICATION
+                OperatorType.MULTIPLICATION,
+                1,
+                3
             ),
-            OperatorType.NEGATE
+            OperatorType.NEGATE,
+            1,
+            1
         )
 
         self.assertEqual(expected, result)
@@ -477,7 +565,9 @@ class TestParser(unittest.TestCase):
                     BinaryExpression(
                         VariableExpression("x"),
                         VariableExpression("y"),
-                        OperatorType.ADDITION
+                        OperatorType.ADDITION,
+                        1,
+                        7
                     ),
                     1,
                     1
@@ -511,7 +601,9 @@ class TestParser(unittest.TestCase):
                     BinaryExpression(
                         VariableExpression("x"),
                         VariableExpression("y"),
-                        OperatorType.ADDITION
+                        OperatorType.ADDITION,
+                        3,
+                        5
                     ),
                     3,
                     1
@@ -547,7 +639,9 @@ class TestParser(unittest.TestCase):
                     BinaryExpression(
                         VariableExpression("x"),
                         VariableExpression("y"),
-                        OperatorType.BIGGER_THAN_OR_EQUAL
+                        OperatorType.BIGGER_THAN_OR_EQUAL,
+                        3,
+                        18
                     ),
                     3,
                     1

@@ -27,7 +27,8 @@ class Interpreter:
         elif isinstance(expression, VariableExpression):
             return self.environment.get_variable(expression.name)
         else:
-            raise PebbleRuntimeError(f'Unrecognised expression of type {type(expression)} encountered.')
+            raise PebbleRuntimeError(f'Unrecognised expression of type {type(expression)} encountered, at line '
+                                     f'{expression.line}, column {expression.column}')
 
     # executes the given statement
     def execute(self, statement):
@@ -74,7 +75,8 @@ class Interpreter:
         elif expression.operator == OperatorType.XOR_COMPARISON:
             return left_value != right_value
         else:
-            raise PebbleRuntimeError(f'Unrecognised binary operator {expression.operator} encountered.')
+            raise PebbleRuntimeError(f'Unrecognised binary operator {expression.operator} encountered '
+                                     f'{expression.line}, column {expression.column}.')
 
     def evaluate_unary(self, expression):
         value = self.evaluate(expression.expression)
@@ -83,4 +85,5 @@ class Interpreter:
         elif expression.operator == OperatorType.NOT:
             return not value
         else:
-            raise PebbleRuntimeError(f'Unrecognised unary operator {expression.operator} encountered.')
+            raise PebbleRuntimeError(f'Unrecognised unary operator {expression.operator} encountered '
+                                     f'{expression.line}, column {expression.column}.')

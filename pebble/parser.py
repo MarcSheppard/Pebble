@@ -69,6 +69,8 @@ class VariableExpression(Expression):
 class UnaryExpression(Expression):
     expression: ASTNode
     operator: OperatorType
+    line: int
+    column: int
 
 
 @dataclass
@@ -76,6 +78,8 @@ class BinaryExpression(Expression):
     left_expression: ASTNode
     right_expression: ASTNode
     operator: OperatorType
+    line: int
+    column: int
 
 
 @dataclass
@@ -118,9 +122,13 @@ class Parser:
         return self.tokens[self.token_index]
 
     def advance(self):
-        char = self.get_current_token()
+        token = self.get_current_token()
         self.token_index += 1
-        return char
+        if self.token_index < len(self.tokens):
+            new_token = self.tokens[self.token_index]
+            self.line = new_token.line
+            self.column = new_token.column
+        return token
 
     def check(self, *expected_types):
         return self.get_current_token().type in expected_types
@@ -153,8 +161,10 @@ class Parser:
         else:
             return StringExpression(token.value)
 
-    # parses operations on a single operand (e.g NOT) then passes control to parse_primary()
+    # parses operations on a single operand (e.g. NOT) then passes control to parse_primary()
     def parse_unary(self):
+        line = self.line
+        column = self.column
         if self.check(TokenType.LEFT_BRACKET, TokenType.NUMBER, TokenType.STRING, TokenType.BOOLEAN,
                       TokenType.IDENTIFIER):
             return self.parse_primary()
@@ -163,38 +173,48 @@ class Parser:
         if token.type == TokenType.NOT:
             expression = UnaryExpression(
                 self.parse_unary(),
-                OperatorType.NOT
+                OperatorType.NOT,
+                line,
+                column
             )
             return expression
         else:
             expression = UnaryExpression(
                 self.parse_unary(),
-                OperatorType.NEGATE
+                OperatorType.NEGATE,
+                line,
+                column
             )
             return expression
 
     # parses multiplication and division operations then passes control to parse_unary()
     def parse_factor(self):
+        line = self.line
+        column = self.column
         expression = self.parse_unary()  # get left and starting operand
         while self.check(TokenType.MULTIPLICATION, TokenType.DIVISION):
             operator_token = self.advance()
             right_operand = self.parse_unary()
             operator = OperatorType.MULTIPLICATION if operator_token.type == TokenType.MULTIPLICATION else OperatorType.DIVISION
-            expression = BinaryExpression(expression, right_operand, operator)
+            expression = BinaryExpression(expression, right_operand, operator, line, column)
         return expression
 
     # parses addition and subtraction operations then passes control to parse_factor()
     def parse_term(self):
+        line = self.line
+        column = self.column
         expression = self.parse_factor()  # get left and starting factor expression
         while self.check(TokenType.ADDITION, TokenType.SUBTRACTION):
             operator_token = self.advance()
             right_operand = self.parse_factor()
             operator = OperatorType.ADDITION if operator_token.type == TokenType.ADDITION else OperatorType.SUBTRACTION
-            expression = BinaryExpression(expression, right_operand, operator)
+            expression = BinaryExpression(expression, right_operand, operator, line, column)
         return expression
 
     # parses numerical comparisons then passes control to parse_term()
     def parse_expression(self):
+        line = self.line
+        column = self.column
         expression = self.parse_term()  # get left and starting term expression
         while self.check(TokenType.SMALLER_THAN, TokenType.SMALLER_THAN_OR_EQUAL, TokenType.GREATER_THAN,
                          TokenType.GREATER_THAN_OR_EQUAL, TokenType.EQUAL, TokenType.NOT_EQUAL):
@@ -213,11 +233,13 @@ class Parser:
                 operator = OperatorType.EQUAL
             else:
                 operator = OperatorType.NOT_EQUAL
-            expression = BinaryExpression(expression, right_operand, operator)
+            expression = BinaryExpression(expression, right_operand, operator, line, column)
         return expression
 
     # parses logical comparisons then passes control to parse_expression()
     def parse_logical_expression(self):
+        line = self.line
+        column = self.column
         expression = self.parse_expression()  # get left and starting term expression
         while self.check(TokenType.AND, TokenType.OR, TokenType.XOR):
             operator_token = self.advance()
@@ -229,7 +251,7 @@ class Parser:
                 operator = OperatorType.OR_COMPARISON
             else:
                 operator = OperatorType.XOR_COMPARISON
-            expression = BinaryExpression(expression, right_operand, operator)
+            expression = BinaryExpression(expression, right_operand, operator, line, column)
         return expression
 
     # parses a program into a list of statements
@@ -237,9 +259,6 @@ class Parser:
         program = Program([])
         while not self.check(TokenType.EOF):
             program.statements.append(self.parse_statement())
-            current_token = self.tokens[self.token_index]
-            self.line = current_token.line
-            self.column = current_token.column
         return program
 
     # parses what kind of statement is being processed then passes control to parse_assignment() or parse_print()
@@ -258,6 +277,8 @@ class Parser:
 
     # parses an assignment statement and passes control to parse_logical_expression()
     def parse_assignment(self):
+        line = self.line
+        column = self.column
         variable_type = None
         if self.check(TokenType.TYPE_STRING, TokenType.TYPE_NUMBER, TokenType.TYPE_BOOLEAN):
             variable_type = self.advance()
@@ -267,14 +288,16 @@ class Parser:
 
         if variable_type is not None:
             declared_type = TYPE_MAPPING[variable_type.type]
-            return VariableDefinitionStatement(declared_type, variable_token.value, assignment_expression, self.line, self.column)
+            return VariableDefinitionStatement(declared_type, variable_token.value, assignment_expression, line, column)
         else:
-            return AssignmentStatement(variable_token.value, assignment_expression, self.line, self.column)
+            return AssignmentStatement(variable_token.value, assignment_expression, line, column)
 
     # parses a print statement and passes control to parse_logical_expression()
     def parse_print(self):
+        line = self.line
+        column = self.column
         self.expect(TokenType.PRINT)
         self.expect(TokenType.LEFT_BRACKET)
         expression = self.parse_logical_expression()
         self.expect(TokenType.RIGHT_BRACKET)
-        return PrintStatement(expression, self.line, self.column)
+        return PrintStatement(expression, line, column)
