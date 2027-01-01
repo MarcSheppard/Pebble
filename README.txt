@@ -45,6 +45,9 @@ Source Code
 Abstract Syntax Tree (AST)
     |
     v
+Semantic Analyser
+    |
+    v
  Interpreter
     |
     v
@@ -57,6 +60,8 @@ Lexer: Converts source code into a sequence of tokens.
 Parser: Uses recursive descent to analyse the token sequence and construct an abstract syntax tree.
 
 Abstract Syntax Tree: Represents the structure of the source program.
+
+Semantic Analyser: Checks the program of Abstract Syntax Trees for semantic errors like type mismatches and undefined variables.
 
 Interpreter: Evaluates the syntax tree and executes the program.
 
@@ -77,7 +82,7 @@ pebble/
 │   ├── tokens.py
 │   ├── parser.py
 │   ├── expressions.py
-│   ├── statements.py
+│   ├── semantic_analyser.py
 │   ├── interpreter.py
 │   └── environment.py
 ├── tests/
@@ -104,9 +109,9 @@ Development Status
 
 Pebble is actively under development.
 
-Current work focuses on building the lexer and recursive-descent parser, including operator precedence, expression parsing and abstract syntax tree construction.
+Current work focuses on lists.
 
-Future milestones include statement parsing, variable environments, control flow, functions, interpretation and improved error handling.
+Future milestones include control flow, functions and improved error handling.
 
 Motivation
 
