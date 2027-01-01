@@ -103,7 +103,10 @@ Run the automated tests:
 
 python -m unittest discover -s tests -v
 
-Instructions for running Pebble programs will be added as the command-line interface is developed.
+Run a Pebble program
+
+python -m pebble.main
+enter filepath to .peb file when prompted (e.g examples/hello.peb)
 
 Development Status
 
