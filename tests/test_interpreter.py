@@ -1,7 +1,8 @@
 import unittest
-from pebble.interpreter import *
+from pebble.interpreter import Interpreter
 from pebble.parser import Parser
 from pebble.lexer import Lexer
+from pebble.semantic_analyser import SemanticAnalyser
 from pebble.pebble_error import PebbleRuntimeError
 
 
@@ -10,13 +11,17 @@ class TestPebbleInterpreter(unittest.TestCase):
         lexer = Lexer(expression)
         parser = Parser(lexer.tokenize())
         interpreter = Interpreter()
+
         return interpreter.evaluate(parser.parse_logical_expression())
 
     def interpret_program(self, program):
         lexer = Lexer(program)
         parser = Parser(lexer.tokenize())
+        program = parser.parse()
+        semantic_analyser = SemanticAnalyser()
+        semantic_analyser.analyse(program)
         interpreter = Interpreter()
-        interpreter.interpret(parser.parse())
+        interpreter.interpret(program)
         return interpreter
 
     def test_addition_expression(self):

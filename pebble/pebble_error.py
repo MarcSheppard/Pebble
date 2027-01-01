@@ -10,5 +10,9 @@ class PebbleSyntaxError(PebbleError):
     pass
 
 
+class PebbleSemanticError(PebbleError):
+    pass
+
+
 class PebbleRuntimeError(PebbleError):
     pass
